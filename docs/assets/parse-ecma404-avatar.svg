@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+ <defs><linearGradient id="paper" x1="0" x2="0.85" y1="0" y2="1"><stop stop-color="#e3d6f9"/><stop offset="1" stop-color="#bda3e4"/></linearGradient></defs>
+ <rect width="192" height="192" fill="#151719"/>
+ <rect x="7" y="1" width="178" height="189" rx="44" fill="#060607"/>
+ <path d="M57 23 H114 L158 67 V152 Q158 172 138 172 H57 Q37 172 37 152 V43 Q37 23 57 23Z" fill="url(#paper)" stroke="#e3d6f9" stroke-width="2"/>
+ <path d="M114 23 V55 Q114 67 126 67 H158Z" fill="#f5edff"/>
+ <text x="97" y="130" font-family="Helvetica Neue, Arial, sans-serif" font-size="42" font-weight="700" fill="#101012" text-anchor="middle">.json</text>
+ </svg>
