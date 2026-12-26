@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from dataclasses import dataclass
 from typing import NoReturn
 
@@ -158,6 +159,19 @@ def _check_source_limits(source: str, max_depth: int, max_nodes: int) -> None:
                 continue
             if number is not None and _is_value_boundary_after(source, number.end()):
                 nodes = _add_node(source, index, nodes, max_nodes)
+                integer_limit = sys.get_int_max_str_digits()
+                integer = number.group()
+                if (
+                    integer_limit
+                    and "." not in integer
+                    and "e" not in integer.lower()
+                    and len(integer.lstrip("-")) > integer_limit
+                ):
+                    _raise_limit(
+                        source,
+                        index,
+                        f"integer exceeds Python's {integer_limit}-digit conversion limit",
+                    )
                 index = number.end()
                 continue
 

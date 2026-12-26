@@ -14,4 +14,6 @@ Python's standard decoder, the last value is retained.
 
 Parsing is bounded by the source-length, decoded-value-count, and nesting
 limits in `ParseOptions`. The input must be a `str`; byte decoding and
-serialization are outside this package's scope.
+serialization are outside this package's scope. Integer tokens beyond the
+running Python interpreter's configured decimal-digit conversion limit also
+raise `ParseError` with code `limit-exceeded`.

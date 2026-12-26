@@ -137,6 +137,14 @@ class ParserTests(unittest.TestCase):
         with self.assertRaisesRegex(ParseError, "nesting limit"):
             parse("[[]]", ParseOptions(max_depth=1))
 
+    def test_integer_conversion_limit_is_reported_at_the_number(self) -> None:
+        with patch("parse_ecma404.parser.sys.get_int_max_str_digits", return_value=3):
+            with self.assertRaisesRegex(ParseError, "conversion limit") as caught:
+                parse('{"large": 1234}')
+
+        self.assertEqual(caught.exception.code, "limit-exceeded")
+        self.assertEqual(caught.exception.position, 10)
+
     def test_node_limit_is_checked_before_decoding_and_ignores_strings_and_keys(self) -> None:
         with patch("parse_ecma404.parser.json.loads") as decoder:
             with self.assertRaises(ParseError) as caught:

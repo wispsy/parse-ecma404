@@ -14,7 +14,8 @@ the retained source unchanged.
 `ParseError` is a `ValueError` with `message`, `code`, `position`, `line`, and
 `column` attributes. `position` is a zero-based source offset. Syntax errors use
 `invalid-json`; Python's non-standard `NaN` and `Infinity` constants use
-`invalid-constant`; configured resource limits use `limit-exceeded`.
+`invalid-constant`; configured resource limits and the interpreter's integer
+conversion limit use `limit-exceeded`.
 
 The frozen `ParseOptions` dataclass provides positive limits:
 
