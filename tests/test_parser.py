@@ -145,6 +145,22 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "limit-exceeded")
         self.assertEqual(caught.exception.position, 10)
 
+    def test_integer_conversion_failures_from_decoder_are_mapped_to_source(self) -> None:
+        source = '{"text": "1234", "large": 1234}'
+        with (
+            patch("parse_ecma404.parser.sys.get_int_max_str_digits", return_value=0),
+            patch(
+                "parse_ecma404.parser.int",
+                side_effect=ValueError("conversion limit"),
+                create=True,
+            ),
+            self.assertRaisesRegex(ParseError, "conversion limit") as caught,
+        ):
+            parse(source)
+
+        self.assertEqual(caught.exception.code, "limit-exceeded")
+        self.assertEqual(caught.exception.position, source.rindex("1234"))
+
     def test_node_limit_is_checked_before_decoding_and_ignores_strings_and_keys(self) -> None:
         with patch("parse_ecma404.parser.json.loads") as decoder:
             with self.assertRaises(ParseError) as caught:

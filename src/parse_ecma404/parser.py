@@ -51,6 +51,12 @@ _NON_JSON_CONSTANT = object()
 _NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 
 
+class _IntegerConversionLimit(ValueError):
+    def __init__(self, position: int) -> None:
+        self.position = position
+        super().__init__("integer conversion limit exceeded")
+
+
 def parse(source: str, options: ParseOptions = ParseOptions()) -> Document:
     """Parse ECMA-404 JSON *source* while retaining it exactly."""
     if not isinstance(source, str):
@@ -65,8 +71,22 @@ def parse(source: str, options: ParseOptions = ParseOptions()) -> Document:
         )
 
     _check_source_limits(source, options.max_depth, options.max_nodes)
+
+    def parse_integer(token: str) -> int:
+        try:
+            return int(token)
+        except ValueError as error:
+            position = _find_number_position(source, token)
+            if position is None:
+                raise RuntimeError("could not locate the rejected integer token") from error
+            raise _IntegerConversionLimit(position) from error
+
     try:
-        value = json.loads(source, parse_constant=lambda _value: _NON_JSON_CONSTANT)
+        value = json.loads(
+            source,
+            parse_constant=lambda _value: _NON_JSON_CONSTANT,
+            parse_int=parse_integer,
+        )
     except json.JSONDecodeError as error:
         line, column = _line_column(source, error.pos)
         raise ParseError(
@@ -75,6 +95,12 @@ def parse(source: str, options: ParseOptions = ParseOptions()) -> Document:
             column,
             position=error.pos,
         ) from error
+    except _IntegerConversionLimit as error:
+        _raise_limit(
+            source,
+            error.position,
+            "integer exceeds Python's decimal-digit conversion limit",
+        )
     except RecursionError:
         _raise_limit(source, 0, "document exceeds the parser nesting limit")
 
@@ -195,6 +221,27 @@ def _string_end(source: str, start: int) -> int:
         else:
             index += 1
     return len(source)
+
+
+def _find_number_position(source: str, token: str) -> int | None:
+    index = 0
+    while index < len(source):
+        if source[index] == '"':
+            end = _string_end(source, index)
+            if end == len(source):
+                return None
+            index = end + 1
+            continue
+        if _is_value_boundary_before(source, index):
+            number = _NUMBER.match(source, index)
+            if (
+                number is not None
+                and number.group() == token
+                and _is_value_boundary_after(source, number.end())
+            ):
+                return index
+        index += 1
+    return None
 
 
 def _is_value_boundary_before(source: str, position: int) -> bool:
